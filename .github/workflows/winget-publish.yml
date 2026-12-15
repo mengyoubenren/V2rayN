@@ -11,6 +11,7 @@ on:
 jobs:
   winget:
     name: Publish winget package
+    if: github.repository == '2dust/v2rayN'
     runs-on: windows-latest
     steps:
       - name: Submit v2ray package to Windows Package Manager Community Repository
@@ -18,8 +19,12 @@ jobs:
 
           $wingetPackage = "2dust.v2rayN"
           $gitToken = "${{ secrets.PT_WINGET }}"
+          if ([string]::IsNullOrWhiteSpace($gitToken)) {
+            throw "Secret PT_WINGET is not set. Add a valid classic PAT (public_repo scope) in repo Settings > Secrets > Actions."
+          }
 
-          $headers = @{ Authorization = "Bearer $gitToken"; Accept = "application/vnd.github+json" }
+          # Releases API is public; use the built-in token so an expired PT_WINGET doesn't break this call
+          $headers = @{ Authorization = "Bearer ${{ github.token }}"; Accept = "application/vnd.github+json" }
 
           $github = Invoke-RestMethod -Uri "https://api.github.com/repos/2dust/v2rayN/releases" -Headers $headers
 
